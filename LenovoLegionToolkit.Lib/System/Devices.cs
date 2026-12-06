@@ -542,4 +542,111 @@ public static class Devices
     }
 
     #endregion
+
+    #region Razer
+
+    /// <summary>
+    /// Opens the system control collection of a Razer laptop, through which its EC takes 90-byte feature reports.
+    /// Only device paths of Razer's vendor ID are opened.
+    /// </summary>
+    public static SafeFileHandle? FindRazerLaptopControl(Func<ushort, bool> isKnownProductId, out ushort productId)
+    {
+        const ushort vendorId = 0x1532;
+        const ushort usagePage = 0x0001;
+        const ushort usage = 0x0002;
+        const ushort featureReportLength = 91;
+
+        productId = 0;
+
+        foreach (var devicePath in GetHidDevicePaths())
+        {
+            if (!devicePath.Contains("vid_1532", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            // The collection refuses read/write handles; feature reports only need a zero-access handle.
+            var fileHandle = PInvoke.CreateFile(devicePath,
+                0,
+                FILE_SHARE_MODE.FILE_SHARE_READ | FILE_SHARE_MODE.FILE_SHARE_WRITE,
+                null,
+                FILE_CREATION_DISPOSITION.OPEN_EXISTING,
+                FILE_FLAGS_AND_ATTRIBUTES.FILE_ATTRIBUTE_NORMAL,
+                null);
+
+            if (fileHandle.IsInvalid || !PInvoke.HidD_GetAttributes(fileHandle, out var attributes) || attributes.VendorID != vendorId || !isKnownProductId(attributes.ProductID))
+            {
+                fileHandle.Dispose();
+                continue;
+            }
+
+            PHIDP_PREPARSED_DATA preParsedData = default;
+            try
+            {
+                if (PInvoke.HidD_GetPreparsedData(fileHandle, out preParsedData))
+                {
+                    PInvoke.HidP_GetCaps(preParsedData, out var caps);
+
+                    if (caps.UsagePage == usagePage && caps.Usage == usage && caps.FeatureReportByteLength == featureReportLength)
+                    {
+                        Log.Instance.Trace($"Found Razer laptop control. [vendorId={attributes.VendorID:X4}, productId={attributes.ProductID:X4}]");
+
+                        productId = attributes.ProductID;
+                        return fileHandle;
+                    }
+                }
+            }
+            finally
+            {
+                if (preParsedData != IntPtr.Zero)
+                    PInvoke.HidD_FreePreparsedData(preParsedData);
+            }
+
+            fileHandle.Dispose();
+        }
+
+        return null;
+    }
+
+    private static unsafe List<string> GetHidDevicePaths()
+    {
+        PInvoke.HidD_GetHidGuid(out var devClassHidGuid);
+
+        using var deviceHandle = PInvoke.SetupDiGetClassDevs(devClassHidGuid,
+            null,
+            HWND.Null,
+            SETUP_DI_GET_CLASS_DEVS_FLAGS.DIGCF_PRESENT | SETUP_DI_GET_CLASS_DEVS_FLAGS.DIGCF_DEVICEINTERFACE);
+
+        var devicePaths = new List<string>();
+
+        for (var index = 0u; ; index++)
+        {
+            var deviceInterfaceData = new SP_DEVICE_INTERFACE_DATA { cbSize = (uint)Marshal.SizeOf<SP_DEVICE_INTERFACE_DATA>() };
+            if (!PInvoke.SetupDiEnumDeviceInterfaces(deviceHandle, null, devClassHidGuid, index, ref deviceInterfaceData))
+                break;
+
+            var requiredSize = 0u;
+            _ = PInvoke.SetupDiGetDeviceInterfaceDetail(new HDEVINFO(deviceHandle.DangerousGetHandle()), &deviceInterfaceData, null, 0, &requiredSize, null);
+
+            var output = IntPtr.Zero;
+            try
+            {
+                output = Marshal.AllocHGlobal((int)requiredSize);
+                var deviceDetailData = (SP_DEVICE_INTERFACE_DETAIL_DATA_W*)output.ToPointer();
+                deviceDetailData->cbSize = (uint)Marshal.SizeOf<SP_DEVICE_INTERFACE_DETAIL_DATA_W>();
+
+                if (!PInvoke.SetupDiGetDeviceInterfaceDetail(new HDEVINFO(deviceHandle.DangerousGetHandle()), &deviceInterfaceData, deviceDetailData, requiredSize, null, null))
+                    continue;
+
+                fixed (char* e0Ptr = &deviceDetailData->DevicePath.e0)
+                    devicePaths.Add(new string(e0Ptr));
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(output);
+            }
+        }
+
+        return devicePaths;
+    }
+
+    #endregion
 }

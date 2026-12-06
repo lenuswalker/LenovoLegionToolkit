@@ -39,7 +39,10 @@ public enum DashboardItem
     FnLock,
     WinKeyLock,
     WhiteKeyboardBacklight,
-    ItsMode
+    ItsMode,
+    CPUBoost,
+    GPUBoost,
+    FanSpeed
 }
 
 public enum GradientDirection

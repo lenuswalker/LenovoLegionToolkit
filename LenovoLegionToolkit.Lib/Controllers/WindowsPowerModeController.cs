@@ -272,6 +272,43 @@ public partial class WindowsPowerModeController(ApplicationSettings settings, IM
         }
     }
 
+    /// <summary>
+    /// The active Windows power mode overlay as a power mode, for machines without a firmware power mode.
+    /// </summary>
+    public static PowerModeState? GetOverlayPowerModeState()
+    {
+        if (!IsOverlaySupported || PowerGetEffectiveOverlayScheme(out var guid) != 0)
+            return null;
+
+        if (guid == BestPowerEfficiency)
+            return PowerModeState.Quiet;
+        if (guid == BestPerformance)
+            return PowerModeState.Performance;
+        return PowerModeState.Balance;
+    }
+
+    /// <summary>
+    /// Activates the Windows power mode overlay matching a power mode, for machines without a firmware power mode.
+    /// </summary>
+    public void SetOverlayPowerModeState(PowerModeState state)
+    {
+        if (!IsOverlaySupported)
+            return;
+
+        var guid = state switch
+        {
+            PowerModeState.Quiet => BestPowerEfficiency,
+            PowerModeState.Performance => BestPerformance,
+            _ => Guid.Empty
+        };
+
+        mainThreadDispatcher.Dispatch(() =>
+        {
+            var result = PowerSetActiveOverlayScheme(guid);
+            Log.Instance.Trace($"Overlay scheme set. [result={result}, state={state}, guid={guid}]");
+        });
+    }
+
     public static Guid GuidForWindowsPowerMode(WindowsPowerMode windowsPowerMode) => windowsPowerMode switch
     {
         WindowsPowerMode.BestPowerEfficiency => BestPowerEfficiency,
@@ -336,6 +373,9 @@ public partial class WindowsPowerModeController(ApplicationSettings settings, IM
 
     [LibraryImport("powrprof.dll", EntryPoint = "PowerSetActiveOverlayScheme")]
     private static partial uint PowerSetActiveOverlayScheme(Guid guid);
+
+    [LibraryImport("powrprof.dll", EntryPoint = "PowerGetEffectiveOverlayScheme")]
+    private static partial uint PowerGetEffectiveOverlayScheme(out Guid guid);
 
     [LibraryImport("powrprof.dll", EntryPoint = "PowerGetUserConfiguredACPowerMode")]
     internal static partial uint PowerGetUserConfiguredACPowerMode(out Guid guid);

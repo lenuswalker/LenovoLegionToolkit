@@ -48,6 +48,33 @@ public class PowerModeListener(
     public Task ChangeAsync(PowerModeState value, Func<Task> change, bool applyGodModePreset = true) =>
         ProcessChangeAsync(value, change, applyGodModePreset, force: true, showNotification: false);
 
+    /// <summary>
+    /// Changes the power mode on a machine without Lenovo firmware. God Mode presets and overclocking are Lenovo only,
+    /// so of the dependencies only the Windows power mode and plan mapping is applied, and only when asked.
+    /// </summary>
+    public async Task ChangeExternalAsync(PowerModeState value, Func<Task> change, bool applyWindowsPowerSettings)
+    {
+        await _changeLock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            _lastState = null;
+            await change().ConfigureAwait(false);
+
+            if (applyWindowsPowerSettings)
+            {
+                await windowsPowerModeController.SetPowerModeAsync(value, skipThrottle: true).ConfigureAwait(false);
+                await windowsPowerPlanController.SetPowerPlanAsync(value, skipThrottle: true).ConfigureAwait(false);
+            }
+
+            RaiseChanged(value);
+            _lastState = value;
+        }
+        finally
+        {
+            _changeLock.Release();
+        }
+    }
+
     private async Task ProcessChangeAsync(PowerModeState value, Func<Task>? change = null,
         bool applyGodModePreset = true, bool force = false, bool showNotification = true)
     {

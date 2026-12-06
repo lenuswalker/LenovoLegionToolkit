@@ -334,6 +334,36 @@ public readonly struct FanTableInfo(FanTableData[] data, FanTable table)
 
 public readonly record struct FanData(int FanId, int DisplayNumber, int Speed, int MaxSpeed);
 
+[method: JsonConstructor]
+public readonly struct FanSpeed(int rpm) : IDisplayName, IEquatable<FanSpeed>
+{
+    public static readonly FanSpeed Auto = new(0);
+
+    public int Rpm { get; } = rpm;
+
+    [JsonIgnore]
+    public bool IsAuto => Rpm <= 0;
+
+    [JsonIgnore]
+    public string DisplayName => IsAuto ? Resources.Resource.FanSpeed_Auto : $"{Rpm} RPM";
+
+    public override string ToString() => IsAuto ? "Auto" : $"{Rpm}RPM";
+
+    #region Equality
+
+    public override bool Equals(object? obj) => obj is FanSpeed other && Equals(other);
+
+    public bool Equals(FanSpeed other) => Rpm == other.Rpm;
+
+    public override int GetHashCode() => Rpm.GetHashCode();
+
+    public static bool operator ==(FanSpeed left, FanSpeed right) => left.Equals(right);
+
+    public static bool operator !=(FanSpeed left, FanSpeed right) => !(left == right);
+
+    #endregion
+}
+
 public readonly struct FanSpeedTable(int cpuFanSpeed, int gpuFanSpeed, IReadOnlyList<FanData> systemFans)
 {
     private readonly IReadOnlyList<FanData>? _systemFans = systemFans;
@@ -883,6 +913,62 @@ public readonly struct RGBColor(byte r, byte g, byte b)
     {
         return $"{nameof(R)}: {R}, {nameof(G)}: {G}, {nameof(B)}: {B}";
     }
+}
+
+[method: JsonConstructor]
+public readonly struct ProcessorTDPState(int stapm, int fast, int slow, bool useMSR, bool maintainTDP, int interval)
+{
+    /// <summary>Sustained (STAPM) limit in watts. AMD only; 0 leaves it unchanged.</summary>
+    public int Stapm { get; } = stapm;
+    /// <summary>Short boost limit in watts (AMD fast PPT, Intel PL2); 0 leaves it unchanged.</summary>
+    public int Fast { get; } = fast;
+    /// <summary>Long boost limit in watts (AMD slow PPT, Intel PL1); 0 leaves it unchanged.</summary>
+    public int Slow { get; } = slow;
+    /// <summary>Intel only: write the limits to MSR 0x610 instead of the MCHBAR MMIO registers.</summary>
+    public bool UseMSR { get; } = useMSR;
+    /// <summary>Re-apply the limits every <see cref="Interval"/> seconds, as firmware can reset them.</summary>
+    public bool MaintainTDP { get; } = maintainTDP;
+    public int Interval { get; } = interval;
+
+    public override string ToString() => $"{nameof(Stapm)}: {Stapm}, {nameof(Fast)}: {Fast}, {nameof(Slow)}: {Slow}, {nameof(UseMSR)}: {UseMSR}, {nameof(MaintainTDP)}: {MaintainTDP}, {nameof(Interval)}: {Interval}";
+}
+
+[method: JsonConstructor]
+public readonly struct RazerKeyboardBacklightState(
+    RazerKeyboardBacklightEffect effect,
+    RGBColor color,
+    int brightness,
+    int idleTimeoutSeconds)
+{
+    public static readonly RazerKeyboardBacklightState Default = new(RazerKeyboardBacklightEffect.Static, RGBColor.Green, 100, 0);
+
+    public RazerKeyboardBacklightEffect Effect { get; } = effect;
+    public RGBColor Color { get; } = color;
+    /// <summary>Brightness in percent, 0 to 100.</summary>
+    public int Brightness { get; } = brightness;
+    /// <summary>Seconds without input before the backlight turns off; 0 keeps it on.</summary>
+    public int IdleTimeoutSeconds { get; } = idleTimeoutSeconds;
+
+    #region Equality
+
+    public override bool Equals(object? obj)
+    {
+        return obj is RazerKeyboardBacklightState state &&
+               Effect == state.Effect &&
+               Color.Equals(state.Color) &&
+               Brightness == state.Brightness &&
+               IdleTimeoutSeconds == state.IdleTimeoutSeconds;
+    }
+
+    public override int GetHashCode() => HashCode.Combine(Effect, Color, Brightness, IdleTimeoutSeconds);
+
+    public static bool operator ==(RazerKeyboardBacklightState left, RazerKeyboardBacklightState right) => left.Equals(right);
+
+    public static bool operator !=(RazerKeyboardBacklightState left, RazerKeyboardBacklightState right) => !(left == right);
+
+    #endregion
+
+    public override string ToString() => $"{nameof(Effect)}: {Effect}, {nameof(Color)}: {Color}, {nameof(Brightness)}: {Brightness}, {nameof(IdleTimeoutSeconds)}: {IdleTimeoutSeconds}";
 }
 
 [method: JsonConstructor]

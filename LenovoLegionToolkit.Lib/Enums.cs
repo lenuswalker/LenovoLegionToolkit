@@ -100,6 +100,18 @@ public enum CapabilityID
     GpuCurrentTemperature = 0x05050000
 }
 
+public enum CPUBoostState
+{
+    [Display(ResourceType = typeof(Resource), Name = "CPUBoostState_Low")]
+    Low,
+    [Display(ResourceType = typeof(Resource), Name = "CPUBoostState_Medium")]
+    Medium,
+    [Display(ResourceType = typeof(Resource), Name = "CPUBoostState_High")]
+    High,
+    [Display(ResourceType = typeof(Resource), Name = "CPUBoostState_Boost")]
+    Boost
+}
+
 public enum CPUOverclockingID
 {
     PrecisionBoostOverdriveScaler = 0x414D4401,
@@ -224,6 +236,16 @@ public enum GpuPreference
     Default = 0,
     Integrated = 1,
     Discrete = 2
+}
+
+public enum GPUBoostState
+{
+    [Display(ResourceType = typeof(Resource), Name = "GPUBoostState_Low")]
+    Low,
+    [Display(ResourceType = typeof(Resource), Name = "GPUBoostState_Medium")]
+    Medium,
+    [Display(ResourceType = typeof(Resource), Name = "GPUBoostState_High")]
+    High
 }
 
 public enum GPUState
@@ -712,6 +734,25 @@ public enum ProcessEventInfoType
 {
     Started,
     Stopped
+}
+
+public enum ProcessorPowerLimit
+{
+    Stapm,
+    Fast,
+    Slow
+}
+
+public enum RazerKeyboardBacklightEffect
+{
+    [Display(ResourceType = typeof(Resource), Name = "RazerKeyboardBacklightEffect_Static")]
+    Static,
+    [Display(ResourceType = typeof(Resource), Name = "RazerKeyboardBacklightEffect_Breathing")]
+    Breathing,
+    [Display(ResourceType = typeof(Resource), Name = "RazerKeyboardBacklightEffect_Spectrum")]
+    Spectrum,
+    [Display(ResourceType = typeof(Resource), Name = "RazerKeyboardBacklightEffect_Wave")]
+    Wave
 }
 
 public enum RebootType

@@ -5,5 +5,7 @@ namespace LenovoLegionToolkit.Lib.Controllers;
 
 public class DisplayBrightnessController
 {
+    public Task<int> GetBrightnessAsync() => WMI.WmiMonitorBrightness.GetCurrentBrightnessAsync();
+
     public Task SetBrightnessAsync(int brightness) => WMI.WmiMonitorBrightnessMethods.WmiSetBrightness(brightness, 1);
 }

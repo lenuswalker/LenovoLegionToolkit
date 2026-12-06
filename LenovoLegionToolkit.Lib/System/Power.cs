@@ -24,6 +24,17 @@ public static class Power
         };
     }
 
+    /// <summary>
+    /// Whether AC power is connected, without the Lenovo charger checks of <see cref="IsPowerAdapterConnectedAsync"/>.
+    /// </summary>
+    public static bool IsPowerAdapterConnected()
+    {
+        if (!PInvoke.GetSystemPowerStatus(out var sps))
+            return true;
+
+        return sps.ACLineStatus != 0;
+    }
+
     public static bool IsBatterySaverEnabled()
     {
         if (!PInvoke.GetSystemPowerStatus(out var sps))

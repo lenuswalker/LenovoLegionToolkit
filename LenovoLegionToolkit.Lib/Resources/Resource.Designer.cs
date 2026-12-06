@@ -1886,5 +1886,113 @@ namespace LenovoLegionToolkit.Lib.Resources {
                 return ResourceManager.GetString("WinKeyState_On", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Low.
+        /// </summary>
+        public static string CPUBoostState_Low {
+            get {
+                return ResourceManager.GetString("CPUBoostState_Low", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Medium.
+        /// </summary>
+        public static string CPUBoostState_Medium {
+            get {
+                return ResourceManager.GetString("CPUBoostState_Medium", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to High.
+        /// </summary>
+        public static string CPUBoostState_High {
+            get {
+                return ResourceManager.GetString("CPUBoostState_High", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Boost.
+        /// </summary>
+        public static string CPUBoostState_Boost {
+            get {
+                return ResourceManager.GetString("CPUBoostState_Boost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Low.
+        /// </summary>
+        public static string GPUBoostState_Low {
+            get {
+                return ResourceManager.GetString("GPUBoostState_Low", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Medium.
+        /// </summary>
+        public static string GPUBoostState_Medium {
+            get {
+                return ResourceManager.GetString("GPUBoostState_Medium", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to High.
+        /// </summary>
+        public static string GPUBoostState_High {
+            get {
+                return ResourceManager.GetString("GPUBoostState_High", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Auto.
+        /// </summary>
+        public static string FanSpeed_Auto {
+            get {
+                return ResourceManager.GetString("FanSpeed_Auto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Static.
+        /// </summary>
+        public static string RazerKeyboardBacklightEffect_Static {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightEffect_Static", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Breathing.
+        /// </summary>
+        public static string RazerKeyboardBacklightEffect_Breathing {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightEffect_Breathing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spectrum.
+        /// </summary>
+        public static string RazerKeyboardBacklightEffect_Spectrum {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightEffect_Spectrum", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wave.
+        /// </summary>
+        public static string RazerKeyboardBacklightEffect_Wave {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightEffect_Wave", resourceCulture);
+            }
+        }
     }
 }

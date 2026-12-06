@@ -8,7 +8,7 @@ using LenovoLegionToolkit.Lib.Utils;
 
 namespace LenovoLegionToolkit.Lib.Controllers.Sensors;
 
-public class SensorsController(GPUController gpuController) : AbstractSensorsController(gpuController)
+public class SensorsController(GPUController gpuController, RazerController razerController) : AbstractSensorsController(gpuController)
 {
     private enum ValueSource
     {
@@ -123,6 +123,13 @@ public class SensorsController(GPUController gpuController) : AbstractSensorsCon
     private readonly SemaphoreSlim _initSemaphore = new(1, 1);
     private Profile? _profile;
 
+    // Razer laptops have no Lenovo fan table; their EC reports temperatures and fan speeds over HID instead.
+    // Both temperatures arrive in one reply, so reuse it within one refresh rather than asking the EC twice.
+    private const int RAZER_TEMPERATURE_REUSE_MS = 500;
+    private bool _isRazer;
+    private (int cpu, int gpu) _razerTemperatures = (-1, -1);
+    private long _razerTemperaturesReadAt = -RAZER_TEMPERATURE_REUSE_MS;
+
     protected override IReadOnlyList<SystemFanDefinition> SystemFanDefinitions => _profile?.SystemFans ?? [];
 
     public override async Task<bool> IsSupportedAsync()
@@ -130,7 +137,7 @@ public class SensorsController(GPUController gpuController) : AbstractSensorsCon
         await _initSemaphore.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (_profile is not null)
+            if (_profile is not null || _isRazer)
             {
                 return true;
             }
@@ -143,7 +150,7 @@ public class SensorsController(GPUController gpuController) : AbstractSensorsCon
 
             if (profile is null)
             {
-                return false;
+                return await IsRazerSupportedAsync().ConfigureAwait(false);
             }
 
             _profile = profile;
@@ -185,21 +192,28 @@ public class SensorsController(GPUController gpuController) : AbstractSensorsCon
         return await base.GetFanSpeedsAsync().ConfigureAwait(false);
     }
 
-    protected override Task<int> GetCpuCurrentTemperatureAsync() =>
-        GetTemperatureAsync(GetProfile().TemperatureSource, CapabilityID.CpuCurrentTemperature, GetProfile().CpuTemperatureSensorId);
+    protected override Task<int> GetCpuCurrentTemperatureAsync() => _isRazer
+        ? GetRazerTemperatureAsync(gpu: false)
+        : GetTemperatureAsync(GetProfile().TemperatureSource, CapabilityID.CpuCurrentTemperature, GetProfile().CpuTemperatureSensorId);
 
-    protected override Task<int> GetGpuCurrentTemperatureAsync() =>
-        GetTemperatureAsync(GetProfile().TemperatureSource, CapabilityID.GpuCurrentTemperature, GetProfile().GpuTemperatureSensorId);
+    protected override Task<int> GetGpuCurrentTemperatureAsync() => _isRazer
+        ? GetRazerTemperatureAsync(gpu: true)
+        : GetTemperatureAsync(GetProfile().TemperatureSource, CapabilityID.GpuCurrentTemperature, GetProfile().GpuTemperatureSensorId);
 
-    protected override Task<int> GetMotherboardTemperatureAsync() => GetProfile().HasMotherboardTemperature
-        ? GetCapabilityValueAsync(CapabilityID.MotherboardCurrentTemperature)
-        : Task.FromResult(-1);
+    // On Razer the EC's "CPU" sensor sits on the board near the CPU, not on the die, so it is shown as the board temperature.
+    protected override Task<int> GetMotherboardTemperatureAsync() => _isRazer
+        ? GetRazerTemperatureAsync(gpu: false)
+        : GetProfile().HasMotherboardTemperature
+            ? GetCapabilityValueAsync(CapabilityID.MotherboardCurrentTemperature)
+            : Task.FromResult(-1);
 
-    protected override Task<int> GetCpuCurrentFanSpeedAsync() =>
-        GetFanSpeedAsync(GetProfile().FanSpeedSource, CapabilityID.CpuCurrentFanSpeed, GetProfile().Cpu.FanId);
+    protected override Task<int> GetCpuCurrentFanSpeedAsync() => _isRazer
+        ? razerController.GetCPUFanSpeedAsync()
+        : GetFanSpeedAsync(GetProfile().FanSpeedSource, CapabilityID.CpuCurrentFanSpeed, GetProfile().Cpu.FanId);
 
-    protected override Task<int> GetGpuCurrentFanSpeedAsync() =>
-        GetFanSpeedAsync(GetProfile().FanSpeedSource, CapabilityID.GpuCurrentFanSpeed, GetProfile().Gpu.FanId);
+    protected override Task<int> GetGpuCurrentFanSpeedAsync() => _isRazer
+        ? razerController.GetGPUFanSpeedAsync()
+        : GetFanSpeedAsync(GetProfile().FanSpeedSource, CapabilityID.GpuCurrentFanSpeed, GetProfile().Gpu.FanId);
 
     protected override Task<int> GetSystemFanSpeedAsync(SystemFanDefinition definition) =>
         GetFanSpeedAsync(GetProfile().FanSpeedSource, definition.SpeedCapability, definition.FanId);
@@ -207,9 +221,39 @@ public class SensorsController(GPUController gpuController) : AbstractSensorsCon
     protected override Task<int> GetSystemFanMaxSpeedAsync(SystemFanDefinition definition) =>
         GetMaxFanSpeedAsync(GetProfile(), new FanTableEndpoint(definition.SensorId, definition.FanId));
 
-    protected override Task<int> GetCpuMaxFanSpeedAsync() => GetMaxFanSpeedAsync(GetProfile(), GetProfile().Cpu);
+    protected override Task<int> GetCpuMaxFanSpeedAsync() => _isRazer ? razerController.GetMaxFanSpeedAsync() : GetMaxFanSpeedAsync(GetProfile(), GetProfile().Cpu);
 
-    protected override Task<int> GetGpuMaxFanSpeedAsync() => GetMaxFanSpeedAsync(GetProfile(), GetProfile().Gpu);
+    protected override Task<int> GetGpuMaxFanSpeedAsync() => _isRazer ? razerController.GetMaxFanSpeedAsync() : GetMaxFanSpeedAsync(GetProfile(), GetProfile().Gpu);
+
+    private async Task<bool> IsRazerSupportedAsync()
+    {
+        if (!await razerController.IsSupportedAsync().ConfigureAwait(false))
+            return false;
+
+        _isRazer = true;
+        try
+        {
+            _ = await base.GetFanSpeedsAsync().ConfigureAwait(false);
+            return true;
+        }
+        catch
+        {
+            _isRazer = false;
+            throw;
+        }
+    }
+
+    private async Task<int> GetRazerTemperatureAsync(bool gpu)
+    {
+        var now = Environment.TickCount64;
+        if (now - _razerTemperaturesReadAt >= RAZER_TEMPERATURE_REUSE_MS)
+        {
+            _razerTemperatures = await razerController.GetTemperaturesAsync().ConfigureAwait(false);
+            _razerTemperaturesReadAt = now;
+        }
+
+        return gpu ? _razerTemperatures.gpu : _razerTemperatures.cpu;
+    }
 
     private static async Task<Profile?> FindFanTableProfileAsync()
     {

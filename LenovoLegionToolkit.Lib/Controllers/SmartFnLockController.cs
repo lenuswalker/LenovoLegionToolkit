@@ -11,7 +11,7 @@ using LenovoLegionToolkit.Lib.Utils;
 
 namespace LenovoLegionToolkit.Lib.Controllers;
 
-public class SmartFnLockController(FnLockFeature feature, ApplicationSettings settings) : IDisposable
+public class SmartFnLockController(FnLockFeature feature, RazerFnKeyController razerFnKeyController, ApplicationSettings settings) : IDisposable
 {
     private const int HOLD_THRESHOLD_MS = 180;
     private const int HARDWARE_SETTLE_MS = 150;
@@ -29,7 +29,8 @@ public class SmartFnLockController(FnLockFeature feature, ApplicationSettings se
 
     public void OnKeyboardEvent(nuint wParam, KBDLLHOOKSTRUCT kbStruct)
     {
-        if (settings.Store.SmartFnLockFlags == 0)
+        // On Razer the software key swap applies Smart Fn Lock itself, per key press.
+        if (settings.Store.SmartFnLockFlags == 0 || razerFnKeyController.IsSupported)
             return;
 
         bool isModifierActive = IsModifierKeyPressed(wParam, kbStruct);

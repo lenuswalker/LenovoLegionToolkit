@@ -6,6 +6,7 @@ using LenovoLegionToolkit.Lib;
 using LenovoLegionToolkit.Lib.Controllers;
 using LenovoLegionToolkit.Lib.Settings;
 using LenovoLegionToolkit.Lib.Utils;
+using LenovoLegionToolkit.WPF.Controls.KeyboardBacklight.Razer;
 using LenovoLegionToolkit.WPF.Controls.KeyboardBacklight.RGB;
 using LenovoLegionToolkit.WPF.Controls.KeyboardBacklight.Spectrum;
 using LenovoLegionToolkit.WPF.Resources;
@@ -169,6 +170,17 @@ public partial class KeyboardBacklightPage
                 return;
             }
 
+            var razerController = IoCContainer.Resolve<RazerKeyboardBacklightController>();
+            if (await razerController.IsSupportedAsync())
+            {
+                var control = new RazerKeyboardBacklightControl();
+                _content.Children.Add(control);
+                anyAdded = true;
+                Log.Instance.Trace($"Added Razer keyboard control.");
+
+                return;
+            }
+
             if (!anyAdded)
             {
                 ShowNoKeyboardsMessage();
@@ -203,6 +215,12 @@ public partial class KeyboardBacklightPage
 
             var rgbController = IoCContainer.Resolve<RGBKeyboardBacklightController>();
             if (await rgbController.IsSupportedAsync())
+            {
+                return true;
+            }
+
+            var razerController = IoCContainer.Resolve<RazerKeyboardBacklightController>();
+            if (await razerController.IsSupportedAsync())
             {
                 return true;
             }

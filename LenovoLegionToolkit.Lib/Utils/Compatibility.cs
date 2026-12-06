@@ -152,8 +152,42 @@ public static partial class Compatibility
 
     private static MachineInformation? _machineInformation;
     private static FakeMachineInformation? _fakeMachineInformation;
+    private static bool? _isLenovo;
 
     public static Task<bool> CheckBasicCompatibilityAsync() => WMI.LenovoGameZoneData.ExistsAsync();
+
+    /// <summary>
+    /// Whether SMBIOS names Razer as the vendor. False until machine information has been read.
+    /// </summary>
+    public static bool IsRazer() => _machineInformation?.Vendor.Contains("Razer", StringComparison.OrdinalIgnoreCase) ?? false;
+
+    /// <summary>
+    /// Whether this is a Lenovo or Motorola machine, or one with the Lenovo firmware interfaces. Checked once, since
+    /// features ask on every call. When in doubt the answer is yes, so Lenovo machines always keep the Lenovo code paths.
+    /// </summary>
+    public static async Task<bool> IsLenovoAsync()
+    {
+        if (_isLenovo.HasValue)
+            return _isLenovo.Value;
+
+        bool isLenovo;
+        try
+        {
+            var (isCompatible, mi) = await IsCompatibleAsync().ConfigureAwait(false);
+            isLenovo = isCompatible || ALLOWED_VENDORS.Contains(mi.Vendor, StringComparer.InvariantCultureIgnoreCase);
+        }
+        catch (Exception ex)
+        {
+            Log.Instance.Trace($"Couldn't check the vendor, assuming Lenovo.", ex);
+            isLenovo = true;
+        }
+
+        _isLenovo = isLenovo;
+
+        Log.Instance.Trace($"Lenovo machine: {isLenovo}");
+
+        return isLenovo;
+    }
 
     public static bool HasLenovoPowerManagementDevice()
     {

@@ -73,6 +73,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- Intel processor power limits, run on demand by the processor TDP automation step. -->
+		<Content Include="Resources\Intel\KX.exe" Link="Intel\KX.exe">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
+	<ItemGroup>
 		<Resource Include="Assets\default_exe.png" />
 		<Resource Include="Assets\icon.ico" />
 		<Resource Include="Assets\Lenovo_logo.png" />

@@ -239,6 +239,7 @@ public partial class App
             SafeInitAsync(InitBatteryFeatureAsync, "Battery Feature"),
             SafeInitAsync(InitRgbKeyboardControllerAsync, "RGB Keyboard"),
             SafeInitAsync(InitSpectrumKeyboardControllerAsync, "Spectrum Keyboard"),
+            SafeInitAsync(InitRazerKeyboardControllerAsync, "Razer Keyboard"),
             SafeInitAsync(InitGpuOverclockControllerAsync, "GPU Overclock"),
             SafeInitAsync(InitSensorsGroupControllerFeatureAsync, "Sensors Group"),
             SafeInitAsync(InitHybridModeAsync, "Hybrid Mode"),
@@ -498,6 +499,12 @@ public partial class App
             if (isBasicCompatible || isFullCompatible)
             {
                 Log.Instance.Trace($"Compatibility check passed. (Basic={isBasicCompatible}, Full={isFullCompatible}) [Vendor={mi.Vendor}, Model={mi.Model}, MachineType={mi.MachineType}, BIOS={mi.BiosVersion}]");
+                return;
+            }
+
+            if (await IoCContainer.Resolve<RazerController>().IsSupportedAsync())
+            {
+                Log.Instance.Trace($"Compatibility check passed for a supported Razer laptop. [Vendor={mi.Vendor}, Model={mi.Model}]");
                 return;
             }
 
@@ -903,6 +910,13 @@ public partial class App
             Log.Instance.Trace($"Couldn't set light control owner or current preset.", ex);
             return false;
         }
+    }
+
+    private static async Task<bool> InitRazerKeyboardControllerAsync()
+    {
+        // Returns at once on laptops other than Razer.
+        await IoCContainer.Resolve<RazerKeyboardBacklightController>().StartAsync();
+        return true;
     }
 
     private static async Task<bool> InitSpectrumKeyboardControllerAsync()

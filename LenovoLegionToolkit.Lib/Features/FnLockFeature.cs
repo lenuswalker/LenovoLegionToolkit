@@ -1,13 +1,36 @@
 ﻿using System;
 using System.Threading.Tasks;
+using LenovoLegionToolkit.Lib.Controllers;
 using LenovoLegionToolkit.Lib.Extensions;
 using LenovoLegionToolkit.Lib.System;
 using LenovoLegionToolkit.Lib.Utils;
 
 namespace LenovoLegionToolkit.Lib.Features;
 
-public class FnLockFeature() : AbstractDriverFeature<FnLockState>(Drivers.GetEnergy, Drivers.IOCTL_ENERGY_SETTINGS, useDriverQueue: true)
+public class FnLockFeature(RazerController razerController, RazerFnKeyController razerFnKeyController) : AbstractDriverFeature<FnLockState>(Drivers.GetEnergy, Drivers.IOCTL_ENERGY_SETTINGS, useDriverQueue: true)
 {
+    // On Razer laptops Fn Lock means media keys primary, a software key swap. Everywhere else the Lenovo driver path runs unchanged.
+    protected override async Task<FnLockState> GetStateInternalAsync(bool bypassQueue)
+    {
+        if (!await razerController.IsSupportedAsync().ConfigureAwait(false))
+            return await base.GetStateInternalAsync(bypassQueue).ConfigureAwait(false);
+
+        LastState = razerFnKeyController.MediaKeysPrimary ? FnLockState.On : FnLockState.Off;
+        return LastState;
+    }
+
+    public override async Task SetStateAsync(FnLockState state, bool verify)
+    {
+        if (!await razerController.IsSupportedAsync().ConfigureAwait(false))
+        {
+            await base.SetStateAsync(state, verify).ConfigureAwait(false);
+            return;
+        }
+
+        await razerFnKeyController.SetMediaKeysPrimaryAsync(state == FnLockState.On).ConfigureAwait(false);
+        LastState = state;
+    }
+
     protected override uint GetInBufferValue() => 0x2;
 
     protected override async Task<uint[]> ToInternalAsync(FnLockState state)

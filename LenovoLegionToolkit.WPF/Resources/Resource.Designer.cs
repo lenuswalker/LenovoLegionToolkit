@@ -11455,5 +11455,278 @@ namespace LenovoLegionToolkit.WPF.Resources {
                 return ResourceManager.GetString("Yes", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Processor TDP.
+        /// </summary>
+        public static string StatusTrayPopup_ProcessorTDP {
+            get {
+                return ResourceManager.GetString("StatusTrayPopup_ProcessorTDP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CPU boost.
+        /// </summary>
+        public static string CPUBoostControl_Title {
+            get {
+                return ResourceManager.GetString("CPUBoostControl_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Processor performance level.
+        ///Switches the power mode to Custom..
+        /// </summary>
+        public static string CPUBoostControl_Message {
+            get {
+                return ResourceManager.GetString("CPUBoostControl_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GPU boost.
+        /// </summary>
+        public static string GPUBoostControl_Title {
+            get {
+                return ResourceManager.GetString("GPUBoostControl_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Graphics performance level.
+        ///Switches the power mode to Custom..
+        /// </summary>
+        public static string GPUBoostControl_Message {
+            get {
+                return ResourceManager.GetString("GPUBoostControl_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fan speed.
+        /// </summary>
+        public static string FanSpeedControl_Title {
+            get {
+                return ResourceManager.GetString("FanSpeedControl_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Automatic or fixed fan speed.
+        ///Available speeds depend on the power mode..
+        /// </summary>
+        public static string FanSpeedControl_Message {
+            get {
+                return ResourceManager.GetString("FanSpeedControl_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to CPU boost.
+        /// </summary>
+        public static string CPUBoostAutomationStepControl_Title {
+            get {
+                return ResourceManager.GetString("CPUBoostAutomationStepControl_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change processor performance level. Switches the power mode to Custom..
+        /// </summary>
+        public static string CPUBoostAutomationStepControl_Message {
+            get {
+                return ResourceManager.GetString("CPUBoostAutomationStepControl_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to GPU boost.
+        /// </summary>
+        public static string GPUBoostAutomationStepControl_Title {
+            get {
+                return ResourceManager.GetString("GPUBoostAutomationStepControl_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change graphics performance level. Switches the power mode to Custom..
+        /// </summary>
+        public static string GPUBoostAutomationStepControl_Message {
+            get {
+                return ResourceManager.GetString("GPUBoostAutomationStepControl_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fan speed.
+        /// </summary>
+        public static string FanSpeedAutomationStepControl_Title {
+            get {
+                return ResourceManager.GetString("FanSpeedAutomationStepControl_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Set fans to automatic or a fixed speed..
+        /// </summary>
+        public static string FanSpeedAutomationStepControl_Message {
+            get {
+                return ResourceManager.GetString("FanSpeedAutomationStepControl_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plugged in.
+        /// </summary>
+        public static string RazerKeyboardBacklightControl_AC {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightControl_AC", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On battery.
+        /// </summary>
+        public static string RazerKeyboardBacklightControl_Battery {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightControl_Battery", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} (active).
+        /// </summary>
+        public static string RazerKeyboardBacklightControl_Active {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightControl_Active", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Settings for each power source are kept separately and applied automatically when you plug in or unplug..
+        /// </summary>
+        public static string RazerKeyboardBacklightControl_Message {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightControl_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Brightness.
+        /// </summary>
+        public static string RazerKeyboardBacklightControl_Brightness_Title {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightControl_Brightness_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Color.
+        /// </summary>
+        public static string RazerKeyboardBacklightControl_Color_Title {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightControl_Color_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn off when idle.
+        /// </summary>
+        public static string RazerKeyboardBacklightControl_IdleTimeout_Title {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightControl_IdleTimeout_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn the backlight off after this long without keyboard or touchpad input..
+        /// </summary>
+        public static string RazerKeyboardBacklightControl_IdleTimeout_Message {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightControl_IdleTimeout_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Never.
+        /// </summary>
+        public static string RazerKeyboardBacklightControl_IdleTimeout_Never {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightControl_IdleTimeout_Never", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Processor TDP.
+        /// </summary>
+        public static string ProcessorTDPAutomationStepControl_Title {
+            get {
+                return ResourceManager.GetString("ProcessorTDPAutomationStepControl_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change the power limits of the processor, in watts. Leave a limit at 0 to keep it unchanged..
+        /// </summary>
+        public static string ProcessorTDPAutomationStepControl_Message {
+            get {
+                return ResourceManager.GetString("ProcessorTDPAutomationStepControl_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to STAPM limit.
+        /// </summary>
+        public static string ProcessorTDPAutomationStepControl_Stapm {
+            get {
+                return ResourceManager.GetString("ProcessorTDPAutomationStepControl_Stapm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fast limit (PL2).
+        /// </summary>
+        public static string ProcessorTDPAutomationStepControl_Fast {
+            get {
+                return ResourceManager.GetString("ProcessorTDPAutomationStepControl_Fast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Slow limit (PL1).
+        /// </summary>
+        public static string ProcessorTDPAutomationStepControl_Slow {
+            get {
+                return ResourceManager.GetString("ProcessorTDPAutomationStepControl_Slow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Write limits to MSR.
+        /// </summary>
+        public static string ProcessorTDPAutomationStepControl_UseMSR {
+            get {
+                return ResourceManager.GetString("ProcessorTDPAutomationStepControl_UseMSR", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reapply when changed by firmware.
+        /// </summary>
+        public static string ProcessorTDPAutomationStepControl_MaintainTDP {
+            get {
+                return ResourceManager.GetString("ProcessorTDPAutomationStepControl_MaintainTDP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check interval (seconds).
+        /// </summary>
+        public static string ProcessorTDPAutomationStepControl_Interval {
+            get {
+                return ResourceManager.GetString("ProcessorTDPAutomationStepControl_Interval", resourceCulture);
+            }
+        }
     }
 }

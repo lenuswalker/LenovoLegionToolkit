@@ -744,4 +744,40 @@
     <value>On</value>
     <comment>Informs the user that WinLock is or will be turned on.</comment>
   </data>
+  <data name="CPUBoostState_Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="CPUBoostState_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="CPUBoostState_High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="CPUBoostState_Boost" xml:space="preserve">
+    <value>Boost</value>
+  </data>
+  <data name="GPUBoostState_Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="GPUBoostState_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="GPUBoostState_High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="FanSpeed_Auto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="RazerKeyboardBacklightEffect_Static" xml:space="preserve">
+    <value>Static</value>
+  </data>
+  <data name="RazerKeyboardBacklightEffect_Breathing" xml:space="preserve">
+    <value>Breathing</value>
+  </data>
+  <data name="RazerKeyboardBacklightEffect_Spectrum" xml:space="preserve">
+    <value>Spectrum</value>
+  </data>
+  <data name="RazerKeyboardBacklightEffect_Wave" xml:space="preserve">
+    <value>Wave</value>
+  </data>
 </root>

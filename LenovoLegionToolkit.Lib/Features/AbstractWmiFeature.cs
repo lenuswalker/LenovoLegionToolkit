@@ -7,7 +7,7 @@ namespace LenovoLegionToolkit.Lib.Features;
 public abstract class AbstractWmiFeature<T>(Func<Task<int>> getValue, Func<int, Task> setValue, Func<Task<int>>? isSupported = null, int offset = 0)
     : IFeature<T> where T : struct, Enum, IComparable
 {
-    public async Task<bool> IsSupportedAsync()
+    public virtual async Task<bool> IsSupportedAsync()
     {
         try
         {
@@ -28,7 +28,7 @@ public abstract class AbstractWmiFeature<T>(Func<Task<int>> getValue, Func<int, 
     }
     public virtual Task<T[]> GetAllStatesAsync() => Task.FromResult(Enum.GetValues<T>());
 
-    public async Task<T> GetStateAsync()
+    public virtual async Task<T> GetStateAsync()
     {
         Log.Instance.Trace($"Getting state... [feature={GetType().Name}]");
 

@@ -3940,4 +3940,97 @@ Logging will be enabled automatically, if you choose to continue.</value>
   <data name="Yes" xml:space="preserve">
     <value>Yes</value>
   </data>
+  <data name="StatusTrayPopup_ProcessorTDP" xml:space="preserve">
+    <value>Processor TDP</value>
+  </data>
+  <data name="CPUBoostControl_Title" xml:space="preserve">
+    <value>CPU boost</value>
+  </data>
+  <data name="CPUBoostControl_Message" xml:space="preserve">
+    <value>Processor performance level.
+Switches the power mode to Custom.</value>
+  </data>
+  <data name="GPUBoostControl_Title" xml:space="preserve">
+    <value>GPU boost</value>
+  </data>
+  <data name="GPUBoostControl_Message" xml:space="preserve">
+    <value>Graphics performance level.
+Switches the power mode to Custom.</value>
+  </data>
+  <data name="FanSpeedControl_Title" xml:space="preserve">
+    <value>Fan speed</value>
+  </data>
+  <data name="FanSpeedControl_Message" xml:space="preserve">
+    <value>Automatic or fixed fan speed.
+Available speeds depend on the power mode.</value>
+  </data>
+  <data name="CPUBoostAutomationStepControl_Title" xml:space="preserve">
+    <value>CPU boost</value>
+  </data>
+  <data name="CPUBoostAutomationStepControl_Message" xml:space="preserve">
+    <value>Change processor performance level. Switches the power mode to Custom.</value>
+  </data>
+  <data name="GPUBoostAutomationStepControl_Title" xml:space="preserve">
+    <value>GPU boost</value>
+  </data>
+  <data name="GPUBoostAutomationStepControl_Message" xml:space="preserve">
+    <value>Change graphics performance level. Switches the power mode to Custom.</value>
+  </data>
+  <data name="FanSpeedAutomationStepControl_Title" xml:space="preserve">
+    <value>Fan speed</value>
+  </data>
+  <data name="FanSpeedAutomationStepControl_Message" xml:space="preserve">
+    <value>Set fans to automatic or a fixed speed.</value>
+  </data>
+  <data name="RazerKeyboardBacklightControl_AC" xml:space="preserve">
+    <value>Plugged in</value>
+  </data>
+  <data name="RazerKeyboardBacklightControl_Battery" xml:space="preserve">
+    <value>On battery</value>
+  </data>
+  <data name="RazerKeyboardBacklightControl_Active" xml:space="preserve">
+    <value>{0} (active)</value>
+  </data>
+  <data name="RazerKeyboardBacklightControl_Message" xml:space="preserve">
+    <value>Settings for each power source are kept separately and applied automatically when you plug in or unplug.</value>
+  </data>
+  <data name="RazerKeyboardBacklightControl_Brightness_Title" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="RazerKeyboardBacklightControl_Color_Title" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="RazerKeyboardBacklightControl_IdleTimeout_Title" xml:space="preserve">
+    <value>Turn off when idle</value>
+  </data>
+  <data name="RazerKeyboardBacklightControl_IdleTimeout_Message" xml:space="preserve">
+    <value>Turn the backlight off after this long without keyboard or touchpad input.</value>
+  </data>
+  <data name="RazerKeyboardBacklightControl_IdleTimeout_Never" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="ProcessorTDPAutomationStepControl_Title" xml:space="preserve">
+    <value>Processor TDP</value>
+  </data>
+  <data name="ProcessorTDPAutomationStepControl_Message" xml:space="preserve">
+    <value>Change the power limits of the processor, in watts. Leave a limit at 0 to keep it unchanged.</value>
+  </data>
+  <data name="ProcessorTDPAutomationStepControl_Stapm" xml:space="preserve">
+    <value>STAPM limit</value>
+  </data>
+  <data name="ProcessorTDPAutomationStepControl_Fast" xml:space="preserve">
+    <value>Fast limit (PL2)</value>
+  </data>
+  <data name="ProcessorTDPAutomationStepControl_Slow" xml:space="preserve">
+    <value>Slow limit (PL1)</value>
+  </data>
+  <data name="ProcessorTDPAutomationStepControl_UseMSR" xml:space="preserve">
+    <value>Write limits to MSR</value>
+  </data>
+  <data name="ProcessorTDPAutomationStepControl_MaintainTDP" xml:space="preserve">
+    <value>Reapply when changed by firmware</value>
+  </data>
+  <data name="ProcessorTDPAutomationStepControl_Interval" xml:space="preserve">
+    <value>Check interval (seconds)</value>
+  </data>
 </root>

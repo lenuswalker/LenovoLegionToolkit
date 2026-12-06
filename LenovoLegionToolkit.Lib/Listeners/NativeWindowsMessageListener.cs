@@ -33,6 +33,7 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
     private readonly IMainThreadDispatcher _mainThreadDispatcher;
     private readonly DGPUNotify _dgpuNotify;
     private readonly SmartFnLockController _smartFnLockController;
+    private readonly RazerFnKeyController _razerFnKeyController;
     private readonly PowerModeFeature _powerModeFeature;
 
     private readonly HOOKPROC _kbProc;
@@ -54,11 +55,12 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
 
     public event EventHandler<ChangedEventArgs>? Changed;
 
-    public NativeWindowsMessageListener(IMainThreadDispatcher mainThreadDispatcher, DGPUNotify dgpuNotify, SmartFnLockController smartFnLockController, PowerModeFeature powerModeFeature)
+    public NativeWindowsMessageListener(IMainThreadDispatcher mainThreadDispatcher, DGPUNotify dgpuNotify, SmartFnLockController smartFnLockController, RazerFnKeyController razerFnKeyController, PowerModeFeature powerModeFeature)
     {
         _mainThreadDispatcher = mainThreadDispatcher;
         _dgpuNotify = dgpuNotify;
         _smartFnLockController = smartFnLockController;
+        _razerFnKeyController = razerFnKeyController;
         _powerModeFeature = powerModeFeature;
 
         _lastCapslockState = (PInvoke.GetKeyState((int)VIRTUAL_KEY.VK_CAPITAL) & 0x1) != 0;
@@ -85,6 +87,7 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
         });
 
         _kbHook = PInvoke.SetWindowsHookEx(WINDOWS_HOOK_ID.WH_KEYBOARD_LL, _kbProc, HINSTANCE.Null, 0);
+        _ = _razerFnKeyController.InitializeAsync();
 
         _deviceNotificationHandle = RegisterDeviceNotification(Handle);
         _consoleDisplayStateNotificationHandle = RegisterPowerNotification(PInvoke.GUID_CONSOLE_DISPLAY_STATE);
@@ -367,6 +370,10 @@ public class NativeWindowsMessageListener : NativeWindow, IListener<NativeWindow
             return PInvoke.CallNextHookEx(HHOOK.Null, nCode, wParam, lParam);
 
         ref var kbStruct = ref Unsafe.AsRef<KBDLLHOOKSTRUCT>((void*)lParam.Value);
+
+        // Swallow keys the Razer Fn key swap replaced. Returns false at once on other laptops.
+        if (_razerFnKeyController.OnKeyboardEvent(wParam.Value, kbStruct))
+            return new LRESULT(1);
 
         _smartFnLockController.OnKeyboardEvent(wParam.Value, kbStruct);
 

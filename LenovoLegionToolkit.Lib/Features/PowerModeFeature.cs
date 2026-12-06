@@ -23,6 +23,7 @@ public class PowerModeFeature(
     GodModeController godModeController,
     WindowsPowerModeController windowsPowerModeController,
     WindowsPowerPlanController windowsPowerPlanController,
+    RazerController razerController,
     ThermalModeListener thermalModeListener,
     PowerModeListener powerModeListener)
     : AbstractWmiFeature<PowerModeState>(WMI.LenovoGameZoneData.GetSmartFanModeAsync, WMI.LenovoGameZoneData.SetSmartFanModeAsync, WMI.LenovoGameZoneData.IsSupportSmartFanAsync, 1)
@@ -30,8 +31,38 @@ public class PowerModeFeature(
     public bool AllowAllPowerModesOnBattery { get; set; }
     public PowerModeState? LastPowerModeState { get; set; }
 
+    private enum Backend
+    {
+        Lenovo,
+        Razer,
+        WindowsOverlay
+    }
+
+    private Backend? _backend;
+
+    public override async Task<bool> IsSupportedAsync() => await GetBackendAsync().ConfigureAwait(false) switch
+    {
+        Backend.Razer or Backend.WindowsOverlay => true,
+        _ => await base.IsSupportedAsync().ConfigureAwait(false)
+    };
+
+    public override async Task<PowerModeState> GetStateAsync() => await GetBackendAsync().ConfigureAwait(false) switch
+    {
+        Backend.Razer => await razerController.GetPowerModeAsync().ConfigureAwait(false),
+        Backend.WindowsOverlay => WindowsPowerModeController.GetOverlayPowerModeState() ?? PowerModeState.Balance,
+        _ => await base.GetStateAsync().ConfigureAwait(false)
+    };
+
     public override async Task<PowerModeState[]> GetAllStatesAsync()
     {
+        switch (await GetBackendAsync().ConfigureAwait(false))
+        {
+            case Backend.Razer:
+                return await razerController.GetPowerModesAsync().ConfigureAwait(false);
+            case Backend.WindowsOverlay:
+                return [PowerModeState.Quiet, PowerModeState.Balance, PowerModeState.Performance];
+        }
+
         var mi = await Compatibility.GetMachineInformationAsync().ConfigureAwait(false);
 
         var states = new List<PowerModeState>
@@ -61,6 +92,29 @@ public class PowerModeFeature(
         var allStates = await GetAllStatesAsync().ConfigureAwait(false);
         if (!allStates.Contains(state))
             throw new InvalidOperationException($"Unsupported power mode {state}");
+
+        var backend = await GetBackendAsync().ConfigureAwait(false);
+        if (backend is Backend.Razer or Backend.WindowsOverlay)
+        {
+            if (backend is Backend.Razer
+                && state is PowerModeState.Performance or PowerModeState.GodMode
+                && !AllowAllPowerModesOnBattery
+                && !Power.IsPowerAdapterConnected())
+                throw new PowerModeUnavailableWithoutACException(state);
+
+            Log.Instance.Trace($"Switching power mode to {state}. [backend={backend}]");
+
+            // The overlay is the Windows power mode itself, so mapping it again would undo the change.
+            await powerModeListener.ChangeExternalAsync(state, backend is Backend.Razer
+                    ? () => razerController.SetPowerModeAsync(state)
+                    : () =>
+                    {
+                        windowsPowerModeController.SetOverlayPowerModeState(state);
+                        return Task.CompletedTask;
+                    },
+                applyWindowsPowerSettings: backend is Backend.Razer).ConfigureAwait(false);
+            return;
+        }
 
         if (state is PowerModeState.Performance or PowerModeState.GodMode or PowerModeState.Extreme
             && !AllowAllPowerModesOnBattery
@@ -124,6 +178,9 @@ public class PowerModeFeature(
 
     public async Task EnsureCorrectWindowsPowerSettingsAreSetAsync(GodModeSettingsStore.Preset? preset = null, bool skipThrottle = false, SoftwareStatus? vantageStatus = null)
     {
+        if (await GetBackendAsync().ConfigureAwait(false) is Backend.WindowsOverlay)
+            return;
+
         var machineInfo = await Compatibility.GetMachineInformationAsync().ConfigureAwait(false);
         if (machineInfo.Properties.GodModePlatform == GodModePlatform.NonGaming)
         {
@@ -141,12 +198,32 @@ public class PowerModeFeature(
     public async Task EnsureGodModeStateIsAppliedAsync(bool skipThrottle = false)
     {
         var state = await GetStateAsync().ConfigureAwait(false);
-        if (state != PowerModeState.GodMode)
+        if (state != PowerModeState.GodMode || await GetBackendAsync().ConfigureAwait(false) is Backend.Razer)
         {
             await EnsureCorrectWindowsPowerSettingsAreSetAsync(skipThrottle: skipThrottle).ConfigureAwait(false);
             return;
         }
 
         await godModeController.ApplyStateAsync().ConfigureAwait(false);
+    }
+
+    private async Task<Backend> GetBackendAsync()
+    {
+        if (_backend.HasValue)
+            return _backend.Value;
+
+        Backend backend;
+        if (AppFlags.Instance.Debug || await Compatibility.IsLenovoAsync().ConfigureAwait(false))
+            backend = Backend.Lenovo;
+        else if (await razerController.IsSupportedAsync().ConfigureAwait(false))
+            backend = Backend.Razer;
+        else if (WindowsPowerModeController.IsOverlaySupported)
+            backend = Backend.WindowsOverlay;
+        else
+            backend = Backend.Lenovo;
+
+        Log.Instance.Trace($"Power mode backend: {backend}");
+
+        return (_backend = backend).Value;
     }
 }

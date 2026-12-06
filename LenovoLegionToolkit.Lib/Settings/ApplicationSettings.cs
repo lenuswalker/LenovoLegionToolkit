@@ -30,6 +30,7 @@ public class ApplicationSettings : AbstractSettings<ApplicationSettingsStore>
         public WarrantyInfo? WarrantyInfo { get; set; }
         public bool SynchronizeBrightnessToAllPowerPlans { get; set; }
         public ModifierKey SmartFnLockFlags { get; set; }
+        public bool RazerMediaKeysPrimary { get; set; }
         public bool ResetBatteryOnSinceTimerOnReboot { get; set; }
         public bool UseNewSensorDashboard { get; set; }
         public bool EnableHardwareSensors { get; set; }

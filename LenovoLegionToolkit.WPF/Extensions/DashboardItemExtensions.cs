@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using LenovoLegionToolkit.Lib.System;
+using LenovoLegionToolkit.Lib.Utils;
 using LenovoLegionToolkit.WPF.Controls;
 using LenovoLegionToolkit.WPF.Controls.Dashboard;
 using LenovoLegionToolkit.WPF.Resources;
@@ -28,6 +29,9 @@ public static class DashboardItemExtensions
         DashboardItem.Hdr => SymbolRegular.Hdr24,
         DashboardItem.AutoColorManagement => SymbolRegular.Color24,
         DashboardItem.OverDrive => SymbolRegular.TopSpeed24,
+        DashboardItem.CPUBoost => SymbolRegular.Flash24,
+        DashboardItem.GPUBoost => SymbolRegular.DeveloperBoard24,
+        DashboardItem.FanSpeed => SymbolRegular.WeatherDuststorm24,
         DashboardItem.PanelLogoBacklight => SymbolRegular.LightbulbCircle24,
         DashboardItem.PortsBacklight => SymbolRegular.UsbPlug24,
         DashboardItem.PowerButtonLed => SymbolRegular.Power24,
@@ -59,6 +63,9 @@ public static class DashboardItemExtensions
         DashboardItem.Hdr => Resource.HDRControl_Title,
         DashboardItem.AutoColorManagement => Resource.AutoColorManagementControl_Title,
         DashboardItem.OverDrive => Resource.OverDriveControl_Title,
+        DashboardItem.CPUBoost => Resource.CPUBoostControl_Title,
+        DashboardItem.GPUBoost => Resource.GPUBoostControl_Title,
+        DashboardItem.FanSpeed => Resource.FanSpeedControl_Title,
         DashboardItem.PanelLogoBacklight => Resource.PanelLogoBacklightControl_Title,
         DashboardItem.PortsBacklight => Resource.PortsBacklightControl_Title,
         DashboardItem.PowerButtonLed => Resource.PowerButtonLed_Title,
@@ -77,6 +84,8 @@ public static class DashboardItemExtensions
     {
         DashboardItem.BatteryMode or DashboardItem.BatteryNightChargeMode or DashboardItem.ChargeThreshold
             => Battery.IsBatteryPresent,
+        DashboardItem.CPUBoost or DashboardItem.GPUBoost or DashboardItem.FanSpeed
+            => Compatibility.IsRazer(),
         _ => true,
     };
 
@@ -104,6 +113,9 @@ public static class DashboardItemExtensions
             DashboardItem.Hdr => [new HDRControl()],
             DashboardItem.AutoColorManagement => [new AutoColorManagementControl()],
             DashboardItem.OverDrive => [new OverDriveControl()],
+            DashboardItem.CPUBoost => [new CPUBoostControl()],
+            DashboardItem.GPUBoost => [new GPUBoostControl()],
+            DashboardItem.FanSpeed => [new FanSpeedControl()],
             DashboardItem.PanelLogoBacklight => [new PanelLogoBacklightControl()],
             DashboardItem.PortsBacklight => [new PortsBacklightControl()],
             DashboardItem.PowerButtonLed => [new PowerButtonLedControl()],
