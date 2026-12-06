@@ -6,7 +6,8 @@
 	<trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
 		<security>
 			<requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
-				<requestedExecutionLevel level="requireAdministrator" uiAccess="true" />
+				<!-- uiAccess needs an Authenticode signed exe; this fork's builds are unsigned, so Windows would refuse to start the app. -->
+				<requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
 			</requestedPrivileges>
 		</security>
 	</trustInfo>
