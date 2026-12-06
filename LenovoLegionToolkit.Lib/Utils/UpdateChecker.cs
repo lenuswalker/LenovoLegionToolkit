@@ -96,7 +96,7 @@ public class UpdateChecker
                     var productInformation = new ProductHeaderValue("LenovoLegionToolkit-UpdateChecker");
                     var connection = new Connection(productInformation, adapter);
                     var githubClient = new GitHubClient(connection);
-                    var releases = await githubClient.Repository.Release.GetAll("LenovoLegionToolkit-Team", "LenovoLegionToolkit", new ApiOptions { PageSize = 5 }).ConfigureAwait(false);
+                    var releases = await githubClient.Repository.Release.GetAll(GitHubOwner, GitHubRepository, new ApiOptions { PageSize = 5 }).ConfigureAwait(false);
 
                     var thisReleaseVersion = Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(0, 0, 0, 0);
                     var thisBuildDate = Assembly.GetEntryAssembly()?.GetBuildDateTime() ?? new DateTime(2000, 1, 1);
@@ -345,14 +345,19 @@ public class UpdateChecker
 
     #region GitHub Methods
 
+    // Releases of this build come from the fork, published from the branch that carries the Razer support.
+    private const string GitHubOwner = "lenuswalker";
+    private const string GitHubRepository = "LenovoLegionToolkit";
+    private const string ReleaseBranch = "razer-support";
+
     private static bool IsMatchingChannel(Release release, UpdateChannel updateChannel)
     {
         switch (updateChannel)
         {
             case UpdateChannel.Stable:
-                return IsReleaseOnBranch(release, "master") && !release.Prerelease;
+                return IsReleaseOnBranch(release, ReleaseBranch) && !release.Prerelease;
             case UpdateChannel.Beta:
-                return IsReleaseOnBranch(release, "master") && release.Prerelease;
+                return IsReleaseOnBranch(release, ReleaseBranch) && release.Prerelease;
             case UpdateChannel.Dev:
                 return IsReleaseOnBranch(release, "dev") && !release.Prerelease;
             case UpdateChannel.Test:

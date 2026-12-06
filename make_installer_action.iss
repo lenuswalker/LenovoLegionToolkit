@@ -2,10 +2,10 @@
 
 #define MyAppName "Lenovo Legion Toolkit"
 #define MyAppNameCompact "LenovoLegionToolkit"
-#define MyAppPublisher "LenovoLegionToolkit-Team"
-#define MyAppURL "https://github.com/LenovoLegionToolkit-Team/LenovoLegionToolkit"
+#define MyAppPublisher "lenuswalker"
+#define MyAppURL "https://github.com/lenuswalker/LenovoLegionToolkit"
 #define MyAppExeName "Lenovo Legion Toolkit.exe"
-#define MyAppGitHub "https://github.com/LenovoLegionToolkit-Team/LenovoLegionToolkit"
+#define MyAppGitHub "https://github.com/lenuswalker/LenovoLegionToolkit"
 #define MyAppLegionDiscord "https://discord.com/invite/legionseries"
 #define MyAppLOQDiscord "https://discord.gg/3GKzQtwdNf"
 #define MyAppOfficialDiscord "https://discord.gg/TB3ER8ZVdt"
