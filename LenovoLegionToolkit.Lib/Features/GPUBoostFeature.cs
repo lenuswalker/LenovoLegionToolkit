@@ -9,7 +9,10 @@ public class GPUBoostFeature(RazerController razerController, PowerModeFeature p
 
     public Task<GPUBoostState[]> GetAllStatesAsync() => razerController.GetGPUBoostStatesAsync();
 
-    public Task<GPUBoostState> GetStateAsync() => razerController.GetGPUBoostAsync();
+    // Boost levels only apply in Custom mode; Balanced runs the GPU at medium.
+    public async Task<GPUBoostState> GetStateAsync() => await powerModeFeature.GetStateAsync().ConfigureAwait(false) == PowerModeState.Balance
+        ? GPUBoostState.Medium
+        : await razerController.GetGPUBoostAsync().ConfigureAwait(false);
 
     public async Task SetStateAsync(GPUBoostState state)
     {

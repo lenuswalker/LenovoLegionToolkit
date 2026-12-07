@@ -11728,5 +11728,23 @@ namespace LenovoLegionToolkit.WPF.Resources {
                 return ResourceManager.GetString("ProcessorTDPAutomationStepControl_Interval", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Keyboard backlight.
+        /// </summary>
+        public static string RazerKeyboardBacklightAutomationStepControl_Title {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightAutomationStepControl_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change the keyboard backlight effect, color and brightness for the current power source..
+        /// </summary>
+        public static string RazerKeyboardBacklightAutomationStepControl_Message {
+            get {
+                return ResourceManager.GetString("RazerKeyboardBacklightAutomationStepControl_Message", resourceCulture);
+            }
+        }
     }
 }

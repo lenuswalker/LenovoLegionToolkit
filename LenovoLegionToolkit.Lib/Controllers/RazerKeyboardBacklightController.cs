@@ -113,12 +113,23 @@ public class RazerKeyboardBacklightController
 
             _isIdleOff = false;
 
+            // As OpenBlade does: brightness is only written when it changes, as the firmware may refuse a rewrite right after
+            // an effect, and a lit keyboard gets it before the effect, while a dark one gets the effect first.
+            var brightness = ToBrightnessValue(state.Brightness);
+            var currentBrightness = await _razerController.GetKeyboardBrightnessAsync().ConfigureAwait(false);
+            var brightnessFirst = currentBrightness > 0;
+
+            if (brightnessFirst && currentBrightness != brightness)
+                await _razerController.SetKeyboardBrightnessAsync(brightness).ConfigureAwait(false);
+
             await _razerController.SetKeyboardEffectAsync(state.Effect, state.Color).ConfigureAwait(false);
-            await _razerController.SetKeyboardBrightnessAsync(ToBrightnessValue(state.Brightness)).ConfigureAwait(false);
+
+            if (!brightnessFirst && currentBrightness != brightness)
+                await _razerController.SetKeyboardBrightnessAsync(brightness).ConfigureAwait(false);
 
             ScheduleIdleCheck(state);
 
-            Log.Instance.Trace($"Razer keyboard backlight applied. [onBattery={IsOnBattery}, state={state}]");
+            Log.Instance.Trace($"Razer keyboard backlight applied. [onBattery={IsOnBattery}, state={state}, previousBrightness={currentBrightness}]");
         }
     }
 

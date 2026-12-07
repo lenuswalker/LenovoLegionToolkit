@@ -28,7 +28,8 @@ public class RazerController
         byte? PerformanceMode = null,
         bool Silent = true,
         bool Custom = true,
-        bool CPUBoost = false);
+        bool CPUBoost = false,
+        bool StandardLighting = false);
 
     private static readonly RazerModel[] Models =
     [
@@ -42,7 +43,7 @@ public class RazerController
         new(0x026D, "Blade 15 Advanced (Early 2021)", Silent: false, CPUBoost: true),
         new(0x026E, "Blade 17 Pro (Early 2021)", Silent: false, CPUBoost: true),
         new(0x026F, "Blade 15 Base (Early 2021)", PerformanceMode: ModeGaming, Silent: false, Custom: false),
-        new(0x0270, "Blade 14 (2021)", Silent: false, CPUBoost: true),
+        new(0x0270, "Blade 14 (2021)", Silent: false, CPUBoost: true, StandardLighting: true),
         new(0x0276, "Blade 15 Advanced (Mid 2021)", Silent: false, CPUBoost: true),
         new(0x0279, "Blade 17 Pro (Mid 2021)", Silent: false, CPUBoost: true),
         new(0x027A, "Blade 15 Base (2022)", CPUBoost: true),
@@ -81,6 +82,13 @@ public class RazerController
     private const byte EffectBreathing = 0x02;
     private const byte EffectSpectrum = 0x03;
     private const byte EffectWave = 0x04;
+
+    // Standard matrix effects, used by models whose keyboard ignores the extended effect. These models have no effect
+    // getter, as in Synapse, OpenRazer and OpenBlade, so the effect sent is not read back.
+    private const byte StandardEffectWave = 0x01;
+    private const byte StandardEffectBreathing = 0x03;
+    private const byte StandardEffectSpectrum = 0x04;
+    private const byte StandardEffectStatic = 0x06;
 
     private const byte StatusBusy = 0x01;
     private const byte StatusSuccess = 0x02;
@@ -150,8 +158,10 @@ public class RazerController
             _ => throw new InvalidOperationException($"Unsupported power mode {state} on {_model.Name}")
         };
 
-        // Keep manual fans manual across mode changes, like Synapse does.
+        // Keep manual fans manual across mode changes, like Synapse does, except in Balanced, which always runs them on auto.
         var (_, fanMode) = await GetZoneModeAsync(ZoneCPU).ConfigureAwait(false);
+        if (mode == ModeBalanced)
+            fanMode = 0;
         await SetModeAsync(mode, fanMode).ConfigureAwait(false);
 
         Log.Instance.Trace($"Razer power mode set. [state={state}, mode={mode}, fanMode={fanMode}]");
@@ -373,6 +383,9 @@ public class RazerController
     {
         await EnsureSupportedAsync().ConfigureAwait(false);
 
+        if (_model.StandardLighting)
+            return (await ExchangeAsync(0x03, 0x83, [StoreInLaptop, KeyboardLed, 0x00]).ConfigureAwait(false))[2];
+
         var response = await ExchangeAsync(0x0E, 0x84, [0x01, 0x00]).ConfigureAwait(false);
         return response[1];
     }
@@ -381,7 +394,13 @@ public class RazerController
     {
         await EnsureSupportedAsync().ConfigureAwait(false);
 
-        await ExchangeAsync(0x0E, 0x04, [0x01, (byte)Math.Clamp(brightness, 0, 255)]).ConfigureAwait(false);
+        var value = (byte)Math.Clamp(brightness, 0, 255);
+        if (_model.StandardLighting)
+            await ExchangeAsync(0x03, 0x03, [StoreInLaptop, KeyboardLed, value]).ConfigureAwait(false);
+        else
+            await ExchangeAsync(0x0E, 0x04, [0x01, value]).ConfigureAwait(false);
+
+        Log.Instance.Trace($"Razer keyboard brightness set. [brightness={brightness}]");
     }
 
     /// <summary>
@@ -415,6 +434,24 @@ public class RazerController
     public async Task SetKeyboardEffectAsync(RazerKeyboardBacklightEffect effect, RGBColor color)
     {
         await EnsureSupportedAsync().ConfigureAwait(false);
+
+        if (_model.StandardLighting)
+        {
+            byte[] standardArgs = effect switch
+            {
+                RazerKeyboardBacklightEffect.Static => [StandardEffectStatic, color.R, color.G, color.B],
+                RazerKeyboardBacklightEffect.Breathing => [StandardEffectBreathing, 0x01, color.R, color.G, color.B],
+                RazerKeyboardBacklightEffect.Spectrum => [StandardEffectSpectrum],
+                RazerKeyboardBacklightEffect.Wave => [StandardEffectWave, 0x01],
+                _ => throw new ArgumentOutOfRangeException(nameof(effect), effect, null)
+            };
+
+            await ExchangeAsync(0x03, 0x0A, standardArgs).ConfigureAwait(false);
+
+            Log.Instance.Trace($"Razer keyboard effect set. [effect={effect}, color={color}]");
+
+            return;
+        }
 
         byte[] args = effect switch
         {

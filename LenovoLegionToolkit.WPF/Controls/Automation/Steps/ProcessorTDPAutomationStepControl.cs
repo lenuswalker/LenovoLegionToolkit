@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using LenovoLegionToolkit.Lib;
 using LenovoLegionToolkit.Lib.Automation.Steps;
@@ -22,25 +23,18 @@ public class ProcessorTDPAutomationStepControl : AbstractAutomationStepControl<P
     private readonly NumberBox _slow = CreateNumberBox(Resource.ProcessorTDPAutomationStepControl_Slow, MAXIMUM_WATTS);
     private readonly NumberBox _interval = CreateNumberBox(Resource.ProcessorTDPAutomationStepControl_Interval, MAXIMUM_INTERVAL_SECONDS);
 
-    private readonly CheckBox _useMSR = new()
-    {
-        Content = Resource.ProcessorTDPAutomationStepControl_UseMSR,
-        Margin = new(0, 4, 0, 0)
-    };
+    private readonly CheckBox _useMSR = CreateCheckBox(Resource.ProcessorTDPAutomationStepControl_UseMSR);
+    private readonly CheckBox _maintainTDP = CreateCheckBox(Resource.ProcessorTDPAutomationStepControl_MaintainTDP);
 
-    private readonly CheckBox _maintainTDP = new()
-    {
-        Content = Resource.ProcessorTDPAutomationStepControl_MaintainTDP,
-        Margin = new(0, 4, 0, 0)
-    };
-
-    private readonly StackPanel _stackPanel = new() { HorizontalAlignment = HorizontalAlignment.Right };
+    private readonly StackPanel _stackPanel = new();
 
     public ProcessorTDPAutomationStepControl(ProcessorTDPAutomationStep step) : base(step)
     {
         Icon = SymbolRegular.DeveloperBoardLightning20;
         Title = Resource.ProcessorTDPAutomationStepControl_Title;
         Subtitle = Resource.ProcessorTDPAutomationStepControl_Message;
+        TitleVerticalAlignment = VerticalAlignment.Bottom;
+        SubtitleVerticalAlignment = VerticalAlignment.Top;
     }
 
     public override IAutomationStep CreateAutomationStep() => new ProcessorTDPAutomationStep(new ProcessorTDPState(
@@ -54,23 +48,17 @@ public class ProcessorTDPAutomationStepControl : AbstractAutomationStepControl<P
     protected override UIElement GetCustomControl()
     {
         if (_controller.SupportsStapm)
-            AddNumberBox(_stapm);
+            AddNumberBox(_stapm, Resource.ProcessorTDPAutomationStepControl_Stapm);
 
-        AddNumberBox(_fast);
-        AddNumberBox(_slow);
+        AddNumberBox(_fast, Resource.ProcessorTDPAutomationStepControl_Fast);
+        AddNumberBox(_slow, Resource.ProcessorTDPAutomationStepControl_Slow);
 
         if (_controller.SupportsMSR)
-        {
-            _useMSR.Checked += CheckBox_Changed;
-            _useMSR.Unchecked += CheckBox_Changed;
-            _stackPanel.Children.Add(_useMSR);
-        }
+            AddCheckBox(_useMSR);
 
-        _maintainTDP.Checked += CheckBox_Changed;
-        _maintainTDP.Unchecked += CheckBox_Changed;
-        _stackPanel.Children.Add(_maintainTDP);
+        AddCheckBox(_maintainTDP);
 
-        AddNumberBox(_interval);
+        AddNumberBox(_interval, Resource.ProcessorTDPAutomationStepControl_Interval);
 
         return _stackPanel;
     }
@@ -90,10 +78,36 @@ public class ProcessorTDPAutomationStepControl : AbstractAutomationStepControl<P
         return Task.CompletedTask;
     }
 
-    private void AddNumberBox(NumberBox numberBox)
+    private void AddNumberBox(NumberBox numberBox, string label)
     {
         numberBox.TextChanged += (_, _) => RaiseChangedIfDifferent();
-        _stackPanel.Children.Add(numberBox);
+
+        // The placeholder disappears once a value is entered, so keep the label next to the box.
+        var textBlock = new TextBlock
+        {
+            Text = label,
+            Margin = new(0, 0, 8, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        textBlock.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+
+        var row = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new(0, 0, 0, 8)
+        };
+        row.Children.Add(textBlock);
+        row.Children.Add(numberBox);
+
+        _stackPanel.Children.Add(row);
+    }
+
+    private void AddCheckBox(CheckBox checkBox)
+    {
+        checkBox.Checked += CheckBox_Changed;
+        checkBox.Unchecked += CheckBox_Changed;
+        _stackPanel.Children.Add(checkBox);
     }
 
     private void CheckBox_Changed(object sender, RoutedEventArgs e)
@@ -108,17 +122,30 @@ public class ProcessorTDPAutomationStepControl : AbstractAutomationStepControl<P
             RaiseChanged();
     }
 
-    private static NumberBox CreateNumberBox(string label, int maximum) => new()
+    private static NumberBox CreateNumberBox(string label, int maximum)
     {
-        Width = 200,
-        Margin = new(0, 4, 0, 0),
-        ClearButtonEnabled = false,
-        MaxDecimalPlaces = 0,
-        Minimum = 0,
-        Maximum = maximum,
-        SmallChange = 1,
-        LargeChange = 5,
-        PlaceholderText = label,
-        ToolTip = label
-    };
+        var numberBox = new NumberBox
+        {
+            Width = 150,
+            ClearButtonEnabled = false,
+            MaxDecimalPlaces = 0,
+            Minimum = 0,
+            Maximum = maximum,
+            SmallChange = 1,
+            LargeChange = 5
+        };
+        AutomationProperties.SetName(numberBox, label);
+        return numberBox;
+    }
+
+    private static CheckBox CreateCheckBox(string label)
+    {
+        var checkBox = new CheckBox
+        {
+            Content = label,
+            Margin = new(0, 0, 0, 8)
+        };
+        AutomationProperties.SetName(checkBox, label);
+        return checkBox;
+    }
 }

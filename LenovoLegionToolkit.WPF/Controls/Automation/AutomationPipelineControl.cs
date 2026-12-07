@@ -621,6 +621,7 @@ public class AutomationPipelineControl : UserControl
                 RefreshRateAutomationStep s => new RefreshRateAutomationStepControl(s),
                 ResolutionAutomationStep s => new ResolutionAutomationStepControl(s),
                 RGBKeyboardBacklightAutomationStep s => new RGBKeyboardBacklightAutomationStepControl(s),
+                RazerKeyboardBacklightAutomationStep s => new RazerKeyboardBacklightAutomationStepControl(s),
                 RunAutomationStep s => new RunAutomationStepControl(s),
                 SpeakerAutomationStep s => new SpeakerAutomationStepControl(s),
                 SpeakerVolumeAutomationStep s => new SpeakerVolumeAutomationStepControl(s),

@@ -4033,4 +4033,10 @@ Available speeds depend on the power mode.</value>
   <data name="ProcessorTDPAutomationStepControl_Interval" xml:space="preserve">
     <value>Check interval (seconds)</value>
   </data>
+  <data name="RazerKeyboardBacklightAutomationStepControl_Title" xml:space="preserve">
+    <value>Keyboard backlight</value>
+  </data>
+  <data name="RazerKeyboardBacklightAutomationStepControl_Message" xml:space="preserve">
+    <value>Change the keyboard backlight effect, color and brightness for the current power source.</value>
+  </data>
 </root>
