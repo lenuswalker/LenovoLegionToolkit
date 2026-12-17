@@ -81,13 +81,12 @@ public class AmdProcessorTDPController : ProcessorTDPController
         if (cpu is null || watts <= 0)
             return;
 
-        // The SMU takes milliwatts.
-        var milliwatts = (uint)watts * 1000;
+        // ZenStates takes watts and converts them to the milliwatts the SMU expects; milliwatts here would be clamped to the maximum.
         var status = limit switch
         {
-            ProcessorPowerLimit.Stapm => cpu.SetStapmLimit(milliwatts),
-            ProcessorPowerLimit.Fast => cpu.SetFastLimit(milliwatts),
-            ProcessorPowerLimit.Slow => cpu.SetSlowLimit(milliwatts),
+            ProcessorPowerLimit.Stapm => cpu.SetStapmLimit((uint)watts),
+            ProcessorPowerLimit.Fast => cpu.SetFastLimit((uint)watts),
+            ProcessorPowerLimit.Slow => cpu.SetSlowLimit((uint)watts),
             _ => SMU.Status.UNKNOWN_CMD
         };
 
