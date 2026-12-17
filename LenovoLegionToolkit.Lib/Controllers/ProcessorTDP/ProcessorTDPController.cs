@@ -206,6 +206,13 @@ public abstract class ProcessorTDPController
                 ? await ReadLimitsAsync().ConfigureAwait(false)
                 : null;
 
+            // Without a reading there is nothing to compare, so leave the limits alone rather than rewrite them blindly.
+            if (current is { Count: 0 })
+            {
+                Log.Instance.Trace($"Couldn't read processor power limits, skipping maintenance.");
+                return;
+            }
+
             foreach (var (limit, watts) in targets)
             {
                 if (current is not null && current.TryGetValue(limit, out var currentWatts) && currentWatts == watts)

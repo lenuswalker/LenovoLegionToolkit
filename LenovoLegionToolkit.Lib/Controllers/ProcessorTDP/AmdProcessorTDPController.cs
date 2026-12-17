@@ -45,6 +45,14 @@ public class AmdProcessorTDPController : ProcessorTDPController
             return false;
         }
 
+        // An SMU that does not answer still acknowledges commands, so writes would look successful while doing nothing.
+        if (cpu.smu.Version == 0)
+        {
+            Log.Instance.Trace($"The SMU did not respond, power limits are unavailable. [codeName={cpu.info.codeName}]");
+            cpu.Dispose();
+            return false;
+        }
+
         _cpu = cpu;
 
         Log.Instance.Trace($"AMD power limits initialized. [codeName={cpu.info.codeName}, smuVersion={cpu.smu.Version:X}]");
